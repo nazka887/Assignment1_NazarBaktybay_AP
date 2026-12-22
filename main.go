@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"strings"
 
-	bank "github.com/NazarBaktybay/Assignment1/Bank"
-	company "github.com/NazarBaktybay/Assignment1/Company"
-	library "github.com/NazarBaktybay/Assignment1/Library"
-	shapes "github.com/NazarBaktybay/Assignment1/Shapes"
+	bank "github.com/NazarBaktybay/Assignment1_NazarBaktybay_AP/Bank"
+	company "github.com/NazarBaktybay/Assignment1_NazarBaktybay_AP/Company"
+	library "github.com/NazarBaktybay/Assignment1_NazarBaktybay_AP/Library"
+	shapes "github.com/NazarBaktybay/Assignment1_NazarBaktybay_AP/Shapes"
 )
 
 var scanner = bufio.NewScanner(os.Stdin)

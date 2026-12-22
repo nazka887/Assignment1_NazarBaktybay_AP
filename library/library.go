@@ -1,43 +1,70 @@
-package shapes
+package library
 
-import "math"
+import (
+	"errors"
+	"fmt"
+	"sort"
+)
 
-type Shape interface {
-	Area() float64
-	Perimeter() float64
+type Book struct {
+	ID         string
+	Title      string
+	Author     string
+	IsBorrowed bool
 }
 
-type Rectangle struct {
-	Width, Height float64
+type Library struct {
+	Books map[string]Book
 }
 
-func (r Rectangle) Area() float64 { return r.Width * r.Height }
-
-func (r Rectangle) Perimeter() float64 { return 2 * (r.Width + r.Height) }
-
-type Circle struct {
-	Radius float64
+func NewLibrary() *Library {
+	return &Library{Books: make(map[string]Book)}
 }
 
-func (c Circle) Area() float64 { return math.Pi * c.Radius * c.Radius }
-
-func (c Circle) Perimeter() float64 { return 2 * math.Pi * c.Radius }
-
-type Square struct {
-	Side float64
+func (l *Library) AddBook(book Book) error {
+	if book.ID == "" {
+		return errors.New("book ID cannot be empty")
+	}
+	if _, exists := l.Books[book.ID]; exists {
+		return fmt.Errorf("book with ID %s already exists", book.ID)
+	}
+	l.Books[book.ID] = book
+	return nil
 }
 
-func (s Square) Area() float64 { return s.Side * s.Side }
-
-func (s Square) Perimeter() float64 { return 4 * s.Side }
-
-type Triangle struct {
-	A, B, C float64
+func (l *Library) BorrowBook(id string) error {
+	book, exists := l.Books[id]
+	if !exists {
+		return fmt.Errorf("book with ID %s not found", id)
+	}
+	if book.IsBorrowed {
+		return fmt.Errorf("book %q is already borrowed", book.Title)
+	}
+	book.IsBorrowed = true
+	l.Books[id] = book
+	return nil
 }
 
-func (t Triangle) Area() float64 {
-	p := t.Perimeter() / 2
-	return math.Sqrt(p * (p - t.A) * (p - t.B) * (p - t.C))
+func (l *Library) ReturnBook(id string) error {
+	book, exists := l.Books[id]
+	if !exists {
+		return fmt.Errorf("book with ID %s not found", id)
+	}
+	if !book.IsBorrowed {
+		return fmt.Errorf("book %q was not borrowed", book.Title)
+	}
+	book.IsBorrowed = false
+	l.Books[id] = book
+	return nil
 }
 
-func (t Triangle) Perimeter() float64 { return t.A + t.B + t.C }
+func (l *Library) ListAvailableBooks() []Book {
+	var available []Book
+	for _, book := range l.Books {
+		if !book.IsBorrowed {
+			available = append(available, book)
+		}
+	}
+	sort.Slice(available, func(i, j int) bool { return available[i].ID < available[j].ID })
+	return available
+}
